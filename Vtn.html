@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>🔴 Matrix - Ne Mutlu Türküm Diyene</title>
+<style>
+  body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<script>
+  const canvas = document.getElementById("matrix");
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const harfler = "ABCDEFGHIJKLMNEMUTLUTURKUMDİYENENOPQRSTUVWXYZ0123456789あいうえおアイウエオ";
+  const karakterler = harfler.split("");
+  const fontBoyutu = 13;
+  const sutunSayisi = canvas.width / fontBoyutu;
+  const damlalar = [];
+
+  for (let x = 0; x < sutunSayisi; x++) damlalar[x] = 1;
+
+  // Yanıp sönme için değişkenler
+  let opacity = 1;
+  let artiş = -0.02;
+
+  function ciz() {
+    // Arka planı hafif karart
+    ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // --- 1. Önce Kırmızı Yazıyı Çiz (Alt Katman) ---
+    ctx.save();
+    // Yanıp sönme mantığı
+    opacity += artiş;
+    if (opacity <= 0.1 || opacity >= 1) artiş *= -1;
+    
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = "#FF0000";
+    ctx.font = "bold 25px Courier New";
+    ctx.textAlign = "center";
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = "red";
+    
+    // Ekranın tam ortasına yaz
+    ctx.fillText("NE MUTLU TÜRKÜM DİYENE!", canvas.width / 2, canvas.height / 2);
+    ctx.restore();
+
+    // --- 2. Matrix Kodlarını Yazının Üstüne Çiz ---
+    ctx.fillStyle = "#0F0";
+    ctx.font = fontBoyutu + "px monospace";
+    ctx.shadowBlur = 0; // Kodlarda parlama olmasın ki yazı okunsun
+
+    for (let i = 0; i < damlalar.length; i++) {
+      const text = karakterler[Math.floor(Math.random() * karakterler.length)];
+      ctx.fillText(text, i * fontBoyutu, damlalar[i] * fontBoyutu);
+
+      if (damlalar[i] * fontBoyutu > canvas.height && Math.random() > 0.975) {
+        damlalar[i] = 0;
+      }
+      damlalar[i]++;
+    }
+  }
+
+  setInterval(ciz, 35);
+
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>
